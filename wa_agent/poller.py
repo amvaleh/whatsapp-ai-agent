@@ -51,11 +51,13 @@ def _process_new_messages(last_ts: str) -> str:
         rule = db.get_chat_rule(chat_jid)
         should_reply = False
         custom_prompt_extra = ""
+        is_group = chat_jid.endswith("@g.us")
 
         if rule:
             should_reply = bool(rule["enabled"])
             custom_prompt_extra = rule.get("custom_prompt") or ""
-        elif auto_all:
+        elif auto_all and not is_group:
+            # Groups are never auto-replied unless explicitly enabled in chat_rules
             should_reply = True
 
         if not should_reply:
